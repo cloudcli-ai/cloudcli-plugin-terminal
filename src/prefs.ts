@@ -6,7 +6,28 @@ const PREFS_KEY = 'web-terminal-prefs';
 /** Pre-1.1 escape hatch; folded into the GPU acceleration checkbox. */
 const LEGACY_WEBGL_KEY = 'web-terminal-disable-webgl';
 
+/**
+ * Every Latin monospace candidate must precede the CJK faces: CJK system fonts
+ * (PingFang, Hiragino, YaHei, …) carry proportional Latin glyphs, so a CJK face
+ * listed first would win per-character matching and swallow all ASCII — on stock
+ * macOS this stack used to resolve terminal text to PingFang SC instead of a
+ * monospace font. `ui-monospace` maps to SF Mono in Chrome/Safari on macOS and
+ * to each platform's own default monospace elsewhere. The CJK faces stay at the
+ * end: no Latin monospace font covers CJK glyphs, so CJK text still falls
+ * through to them.
+ */
 export const DEFAULT_FONT_FAMILY =
+  'ui-monospace, "SF Mono", Menlo, Monaco, "Cascadia Mono", Consolas, '
+  + '"DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Courier New", '
+  + '"PingFang SC", "Hiragino Sans GB", "Noto Sans Mono CJK JP", "Noto Sans CJK JP", '
+  + '"Microsoft YaHei", "MS Gothic", Meiryo, "Noto Color Emoji", monospace';
+
+/**
+ * The stack shipped before the reorder above. Prefs are persisted wholesale, so
+ * users of that version carry it around in localStorage; an exact copy means
+ * "still the default, never customized" and is upgraded rather than honored.
+ */
+const LEGACY_DEFAULT_FONT_FAMILY =
   '"Cascadia Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", '
   + '"Noto Sans Mono CJK JP", "Noto Sans CJK JP", "Microsoft YaHei", "MS Gothic", Meiryo, '
   + '"PingFang SC", "Hiragino Sans GB", "Noto Color Emoji", Menlo, Monaco, "Courier New", monospace';
@@ -64,7 +85,7 @@ export function loadPrefs(): Prefs {
     theme,
     fontSize,
     fontFamily: typeof stored.fontFamily === 'string' && stored.fontFamily
-      ? stored.fontFamily
+      ? (stored.fontFamily === LEGACY_DEFAULT_FONT_FAMILY ? DEFAULT_PREFS.fontFamily : stored.fontFamily)
       : DEFAULT_PREFS.fontFamily,
     cursorStyle,
     copyOnSelect: stored.copyOnSelect === true,
