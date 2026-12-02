@@ -12,7 +12,7 @@
 import type { PluginAPI, PluginContext } from './types.js';
 import { TerminalSession } from './session.js';
 import {
-  loadPrefs, savePrefs, loadStoredTabs, saveStoredTabs,
+  loadPrefs, savePrefs, loadStoredTabs, saveStoredTabs, FONT_FAMILY_PRESETS,
   type Prefs, type StoredTab,
 } from './prefs.js';
 import { injectStyles } from './ui/styles.js';
@@ -218,6 +218,13 @@ export async function mount(container: HTMLElement, api: PluginAPI): Promise<voi
   const fontPlus = iconButton(IC.plus, 'Increase font size');
   fontRow.append(fontMinus, fontValue, fontPlus);
   popover.appendChild(fontRow);
+
+  const fontFamilyOptions = [...FONT_FAMILY_PRESETS];
+  if (!fontFamilyOptions.some((option) => option.value === prefs.fontFamily)) {
+    fontFamilyOptions.push({ value: prefs.fontFamily, label: 'Custom' });
+  }
+  const fontFamily = selectField('Font Family', fontFamilyOptions, prefs.fontFamily);
+  popover.appendChild(fontFamily.wrapper);
 
   const cursor = selectField('Cursor', [
     { value: 'block', label: 'Block' },
@@ -550,6 +557,10 @@ export async function mount(container: HTMLElement, api: PluginAPI): Promise<voi
   }
 
   theme.select.addEventListener('change', () => { prefs.theme = theme.select.value; applyPrefsToAll(); });
+  fontFamily.select.addEventListener('change', () => {
+    prefs.fontFamily = fontFamily.select.value;
+    applyPrefsToAll();
+  });
   cursor.select.addEventListener('change', () => {
     prefs.cursorStyle = cursor.select.value as Prefs['cursorStyle'];
     applyPrefsToAll();
