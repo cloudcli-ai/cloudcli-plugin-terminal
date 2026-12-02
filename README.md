@@ -46,6 +46,7 @@ Open the gear icon in the toolbar:
 |---|---|
 | Theme | `Auto (match app)` follows CloudCLI's light/dark mode |
 | Font size | 8–32 px, applied to every tab |
+| Font family | Selects the terminal typeface; every preset keeps the CJK and emoji fallbacks |
 | Cursor | Block, bar or underline |
 | Shell (new tabs) | Any shell discovered on the host; existing tabs are unaffected |
 | Copy on select | Off by default |
