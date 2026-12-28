@@ -1,6 +1,7 @@
 # CloudCLI Plugin — Web Terminal
 
-A full-featured terminal for [CloudCLI UI](https://github.com/cloudcli-ai/cloudcli), powered by
+A full-featured terminal for [CloudCLI UI](https://github.com/siteboon/claudecodeui), the
+[open source UI layer](https://cloudcli.ai/open-source) of [CloudCLI](https://cloudcli.ai), powered by
 [xterm.js](https://xtermjs.org/). Open multiple shells in tabs and work directly in the browser —
 no SSH client and no external terminal needed.
 
@@ -68,6 +69,8 @@ npm run build
 ```
 
 Then restart CloudCLI UI to pick up the new plugin.
+
+For how plugins work, see the [plugin docs](https://cloudcli.ai/docs/plugins/plugin-overview).
 
 ## Development
 
