@@ -222,7 +222,11 @@ export class TerminalSession {
     ws.onmessage = (event: MessageEvent) => this.handleMessage(ws, event);
     ws.onclose = (event: CloseEvent) => {
       if (this.destroyed || this.ws !== ws) return;
-      if (this.status === 'exited') return;
+      // An `error` frame means the server refused or failed to start a shell
+      // (spawn failure, session limit). Retrying on a timer just repeats the
+      // failure forever — and a failed spawn can leak a PTY on the host each
+      // time — so stay on the error overlay until the user asks for a retry.
+      if (this.status === 'exited' || this.status === 'error') return;
       this.stopPing();
       if (event.code === 4409) {
         // Another browser tab restored the same stored session and took the
@@ -304,6 +308,8 @@ export class TerminalSession {
       }
       case 'error': {
         this.setStatus('error');
+        this.stopPing();
+        this.clearTimers();
         this.showOverlay('error', 'Terminal error', message.message);
         break;
       }
@@ -314,7 +320,7 @@ export class TerminalSession {
   }
 
   private scheduleReconnect(reason: string): void {
-    if (this.destroyed || this.status === 'exited') return;
+    if (this.destroyed || this.status === 'exited' || this.status === 'error') return;
     this.clearTimers();
     this.setStatus('reconnecting');
 
